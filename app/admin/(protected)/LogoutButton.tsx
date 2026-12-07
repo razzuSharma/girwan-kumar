@@ -12,6 +12,7 @@ export default function LogoutButton() {
     const supabase = createClient();
     await supabase.auth.signOut();
     router.replace("/admin/login");
+    router.refresh();
   };
 
   return (

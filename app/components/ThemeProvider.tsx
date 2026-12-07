@@ -12,29 +12,22 @@ interface ThemeContextType {
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
+function getInitialTheme(): Theme {
+  if (typeof window === "undefined") return "light";
+  const savedTheme = localStorage.getItem("theme");
+  if (savedTheme === "light" || savedTheme === "dark") return savedTheme;
+  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+
 function InnerThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setTheme] = useState<Theme>("light");
-  const [mounted, setMounted] = useState(false);
+  // Safe to read localStorage here: the only theme-dependent UI (ThemeToggle)
+  // renders after mount, so there's no hydration mismatch.
+  const [theme, setTheme] = useState<Theme>(getInitialTheme);
 
   useEffect(() => {
-    const savedTheme = localStorage.getItem("theme") as Theme | null;
-    if (savedTheme) {
-      setTheme(savedTheme);
-      document.documentElement.setAttribute("data-theme", savedTheme);
-    } else if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
-      setTheme("dark");
-      document.documentElement.setAttribute("data-theme", "dark");
-    } else {
-      document.documentElement.setAttribute("data-theme", "light");
-    }
-    setMounted(true);
-  }, []);
-
-  useEffect(() => {
-    if (!mounted) return;
     document.documentElement.setAttribute("data-theme", theme);
     localStorage.setItem("theme", theme);
-  }, [theme, mounted]);
+  }, [theme]);
 
   const toggleTheme = () => {
     setTheme((prev) => (prev === "light" ? "dark" : "light"));
@@ -50,8 +43,17 @@ function InnerThemeProvider({ children }: { children: ReactNode }) {
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   return (
-    // AccentThemeProvider auto-injects CSS - no globals.css changes needed!
-    <AccentThemeProvider defaultColor="teal">
+    // Accent colour is written to --accent-primary / --accent-accent / --accent-ring
+    // (bare HSL triplets) and consumed in globals.css. The prefix keeps it from
+    // overwriting the theme tokens; its own base CSS is not needed. Its dark-mode
+    // shade swap is off: it also follows the OS setting, and the lighter shade
+    // made white-on-teal text unreadable. Dark tweaks live in globals.css instead.
+    <AccentThemeProvider
+      defaultColor="teal"
+      cssVariablePrefix="accent"
+      injectCSS={false}
+      enableDarkMode={false}
+    >
       <InnerThemeProvider>
         {children}
       </InnerThemeProvider>

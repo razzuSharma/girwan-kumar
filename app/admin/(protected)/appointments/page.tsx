@@ -1,5 +1,8 @@
 import { requireUser } from "@/lib/supabase/auth";
 import AppointmentList from "./AppointmentList";
+import { PageHeader } from "../_ui";
+
+export const metadata = { title: "Appointments" };
 
 type Appointment = {
   id: number;
@@ -29,12 +32,16 @@ export default async function AppointmentsPage() {
     } else {
       appointments = (data ?? []) as Appointment[];
     }
-  } catch (err) {
+  } catch {
     hasError = true;
   }
 
   return (
-    <div className="py-8">
+    <div className="space-y-6">
+      <PageHeader
+        title="Appointment Requests"
+        description="Patients who filled in the form on your website. Click a request to see full details, then call or email the patient to confirm a time."
+      />
       <AppointmentList initialAppointments={appointments} hasError={hasError} />
     </div>
   );

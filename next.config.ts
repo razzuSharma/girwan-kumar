@@ -1,5 +1,11 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  async redirects() {
+    return [
+      { source: "/login", destination: "/admin/login", permanent: false },
+      { source: "/doctor", destination: "/admin/login", permanent: false },
+    ];
+  },
   images: {
     remotePatterns: [
       {

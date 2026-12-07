@@ -1,20 +1,34 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { APPOINTMENT_REASONS } from "@/lib/types/appointments";
+import { telHref, type DoctorContent } from "@/lib/doctor-content";
 
-export default function Contact() {
+const emptyForm = { name: "", email: "", phone: "", date: "", reason: "", message: "", consent: false };
+
+// Today in Nepal time as YYYY-MM-DD, for the date picker's minimum.
+function todayInNepal() {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kathmandu" }).format(new Date());
+}
+
+export default function Contact({ content }: { content: DoctorContent }) {
   const sectionRef = useRef<HTMLElement>(null);
-  const [formState, setFormState] = useState({
-    name: "",
-    email: "",
-    phone: "",
-    date: "",
-    reason: "",
-    message: "",
-  });
+  const [formState, setFormState] = useState(emptyForm);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [error, setError] = useState("");
+  const [fieldError, setFieldError] = useState("");
+  const successTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Same value on server and client except right at midnight; the date input
+  // suppresses that one-attribute hydration warning.
+  const minDate = todayInNepal();
+
+  useEffect(() => {
+    return () => {
+      if (successTimer.current) clearTimeout(successTimer.current);
+    };
+  }, []);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -35,15 +49,27 @@ export default function Contact() {
   }, []);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-    setFormState({ ...formState, [e.target.name]: e.target.value });
+    const { name } = e.target;
+    const value =
+      e.target instanceof HTMLInputElement && e.target.type === "checkbox" ? e.target.checked : e.target.value;
+    setFormState((prev) => ({ ...prev, [name]: value }));
+    if (fieldError === name) {
+      setFieldError("");
+      setError("");
+    }
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (isSubmitting) return;
+
     setIsSubmitting(true);
     setIsSuccess(false);
     setError("");
-  
+    setFieldError("");
+
+    const honeypot = (e.currentTarget.elements.namedItem("website") as HTMLInputElement | null)?.value ?? "";
+
     try {
       const response = await fetch("/api/appointments", {
         method: "POST",
@@ -55,24 +81,46 @@ export default function Contact() {
           preferredDate: formState.date || "",
           reason: formState.reason,
           message: formState.message,
+          consent: formState.consent,
+          website: honeypot,
         }),
       });
 
       if (!response.ok) {
-        const data = (await response.json().catch(() => null)) as { error?: string } | null;
-        throw new Error(data?.error || "Unable to submit appointment.");
+        const data = (await response.json().catch(() => null)) as { error?: string; field?: string } | null;
+        if (data?.field) setFieldError(data.field);
+        throw new Error(data?.error || "We couldn't submit your request right now. Please try again.");
       }
-  
+
       setIsSuccess(true);
-      setFormState({ name: "", email: "", phone: "", date: "", reason: "", message: "" });
-      setTimeout(() => setIsSuccess(false), 5000);
-    } catch (err: any) {
-      setError(err?.message ?? "Something went wrong. Please try again.");
+      setFormState(emptyForm);
+      if (successTimer.current) clearTimeout(successTimer.current);
+      successTimer.current = setTimeout(() => setIsSuccess(false), 8000);
+    } catch (err) {
+      const isNetwork = err instanceof TypeError;
+      setError(
+        isNetwork
+          ? "Network error. Please check your connection and try again."
+          : err instanceof Error
+            ? err.message
+            : "Something went wrong. Please try again."
+      );
     } finally {
       setIsSubmitting(false);
     }
   };
-  
+
+  const labelClass = "mb-1.5 block text-xs font-bold text-foreground-muted tracking-widest uppercase";
+  const inputClass = (field: string) =>
+    `input-clinical ${fieldError === field ? "!border-red-500 focus:!ring-red-500/30" : ""}`;
+  const fieldProps = (field: string) => ({
+    id: `appt-${field}`,
+    name: field,
+    onChange: handleChange,
+    className: inputClass(field),
+    "aria-invalid": fieldError === field || undefined,
+    "aria-describedby": fieldError === field ? "appt-error" : undefined,
+  });
 
   return (
     <section
@@ -95,18 +143,24 @@ export default function Contact() {
               </p>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-6">
-              {isSuccess && (
-                <div className="p-6 rounded-2xl bg-accent/10 border border-accent/20 text-accent font-bold flex items-center gap-3 animate-in slide-in-from-top-4">
-                  <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
-                    <polyline points="20 6 9 17 4 12" />
-                  </svg>
-                  Request Sent Successfully! We&apos;ll contact you soon.
-                </div>
-              )}
+            <form onSubmit={handleSubmit} className="relative space-y-6">
+              <div aria-live="polite" role="status">
+                {isSuccess && (
+                  <div className="p-6 rounded-2xl bg-accent/10 border border-accent/20 text-accent font-bold flex items-center gap-3 animate-in slide-in-from-top-4">
+                    <svg className="w-6 h-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true">
+                      <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                    Request sent successfully! We&apos;ll contact you soon to confirm.
+                  </div>
+                )}
+              </div>
               {error && (
-                <div className="p-6 rounded-2xl bg-red-500/10 border border-red-500/20 text-red-600 font-semibold flex items-center gap-3 animate-in slide-in-from-top-4">
-                  <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
+                <div
+                  id="appt-error"
+                  role="alert"
+                  className="p-6 rounded-2xl bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 font-semibold flex items-center gap-3 animate-in slide-in-from-top-4"
+                >
+                  <svg className="w-6 h-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true">
                     <line x1="18" y1="6" x2="6" y2="18" />
                     <line x1="6" y1="6" x2="18" y2="18" />
                   </svg>
@@ -114,32 +168,38 @@ export default function Contact() {
                 </div>
               )}
 
+              {/* Honeypot field: hidden from people, catches spam bots. */}
+              <div className="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
+                <label htmlFor="appt-website">Website</label>
+                <input id="appt-website" type="text" name="website" tabIndex={-1} autoComplete="off" defaultValue="" />
+              </div>
+
               <div className="grid sm:grid-cols-2 gap-6">
                 <div>
-                  <label className="mb-1.5 block text-xs font-bold text-foreground-muted tracking-widest uppercase">
+                  <label htmlFor="appt-name" className={labelClass}>
                     Full Name
                   </label>
                   <input
+                    {...fieldProps("name")}
                     type="text"
-                    name="name"
                     required
+                    maxLength={120}
+                    autoComplete="name"
                     value={formState.name}
-                    onChange={handleChange}
-                    className="input-clinical"
                     placeholder="Enter your name"
                   />
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-bold text-foreground-muted tracking-widest uppercase">
+                  <label htmlFor="appt-email" className={labelClass}>
                     Email Address
                   </label>
                   <input
+                    {...fieldProps("email")}
                     type="email"
-                    name="email"
                     required
+                    maxLength={254}
+                    autoComplete="email"
                     value={formState.email}
-                    onChange={handleChange}
-                    className="input-clinical"
                     placeholder="name@example.com"
                   />
                 </div>
@@ -147,73 +207,107 @@ export default function Contact() {
 
               <div className="grid sm:grid-cols-2 gap-6">
                 <div>
-                  <label className="mb-1.5 block text-xs font-bold text-foreground-muted tracking-widest uppercase">
+                  <label htmlFor="appt-phone" className={labelClass}>
                     Phone Number
                   </label>
                   <input
+                    {...fieldProps("phone")}
                     type="tel"
-                    name="phone"
                     required
+                    maxLength={30}
+                    autoComplete="tel"
+                    inputMode="tel"
                     value={formState.phone}
-                    onChange={handleChange}
-                    className="input-clinical"
-                    placeholder="+977"
+                    placeholder="+977 98XXXXXXXX"
                   />
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-bold text-foreground-muted tracking-widest uppercase">
+                  <label htmlFor="appt-date" className={labelClass}>
                     Preferred Date
                   </label>
                   <input
+                    {...fieldProps("date")}
                     type="date"
-                    name="date"
+                    min={minDate}
+                    suppressHydrationWarning
                     value={formState.date}
-                    onChange={handleChange}
-                    className="input-clinical"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-bold text-foreground-muted tracking-widest uppercase">
+                <label htmlFor="appt-reason" className={labelClass}>
                   Reason for Visit
                 </label>
                 <select
-                  name="reason"
+                  {...fieldProps("reason")}
+                  className={`${inputClass("reason")} appearance-none`}
                   required
                   value={formState.reason}
-                  onChange={handleChange}
-                  className="input-clinical appearance-none"
                 >
                   <option value="">Select a service</option>
-                  <option value="general">General Consultation</option>
-                  <option value="followup">Follow-up Visit</option>
-                  <option value="acute">Acute Illness</option>
-                  <option value="preventive">Preventive Screening</option>
+                  {APPOINTMENT_REASONS.map((r) => (
+                    <option key={r.value} value={r.value}>
+                      {r.label}
+                    </option>
+                  ))}
                 </select>
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-bold text-foreground-muted tracking-widest uppercase">
+                <label htmlFor="appt-message" className={labelClass}>
                   Additional Details
                 </label>
                 <textarea
-                  name="message"
+                  {...fieldProps("message")}
+                  className={`${inputClass("message")} resize-none`}
                   value={formState.message}
-                  onChange={handleChange}
                   rows={4}
-                  className="input-clinical resize-none"
+                  maxLength={2000}
                   placeholder="Tell us about your symptoms or medical concerns..."
                 />
+                <p className="mt-1 text-right text-xs text-foreground-subtle">
+                  {formState.message.length}/2000
+                </p>
+              </div>
+
+              <div>
+                <label htmlFor="appt-consent" className="flex cursor-pointer items-start gap-3 text-sm text-foreground-muted">
+                  <input
+                    id="appt-consent"
+                    name="consent"
+                    type="checkbox"
+                    required
+                    checked={formState.consent}
+                    onChange={handleChange}
+                    aria-invalid={fieldError === "consent" || undefined}
+                    className={`mt-0.5 h-5 w-5 shrink-0 rounded accent-[var(--site-primary)] ${fieldError === "consent" ? "outline outline-2 outline-red-500" : ""}`}
+                  />
+                  <span>
+                    I agree that my details, including any health information I&apos;ve shared, can be used to arrange my
+                    appointment, as described in the{" "}
+                    <Link href="/privacy" target="_blank" className="font-semibold text-primary hover:underline">
+                      Privacy Policy
+                    </Link>
+                    .
+                  </span>
+                </label>
+                <p className="mt-3 text-xs text-foreground-subtle">
+                  Medical emergency? Don&apos;t wait for a reply. Call 102 or go to the nearest emergency department.
+                </p>
               </div>
 
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="btn-pill btn-pill-primary w-full py-5 text-lg shadow-xl"
+                aria-busy={isSubmitting}
+                className="btn-pill btn-pill-primary w-full py-5 text-lg shadow-xl disabled:opacity-70 disabled:cursor-not-allowed"
               >
                 {isSubmitting ? (
-                  <div className="w-6 h-6 border-3 border-white/30 border-t-white animate-spin rounded-full" />
+                  <span className="flex items-center justify-center gap-3">
+                    <span className="w-5 h-5 border-[3px] border-white/30 border-t-white animate-spin rounded-full" aria-hidden="true" />
+                    Sending...
+                  </span>
                 ) : (
                   "Submit Appointment Request"
                 )}
@@ -244,7 +338,7 @@ export default function Contact() {
                   </div>
                   <div>
                     <p className="text-[10px] font-bold uppercase tracking-widest text-white/50">Urgent Inquiries</p>
-                    <p className="text-lg font-bold">+977 9842598431</p>
+                    <a href={telHref(content.phone)} className="text-lg font-bold hover:underline">{content.phone}</a>
                   </div>
                 </div>
                 <div className="flex items-center gap-4">
@@ -255,7 +349,7 @@ export default function Contact() {
                   </div>
                   <div>
                     <p className="text-[10px] font-bold uppercase tracking-widest text-white/50">Email Communication</p>
-                    <p className="text-lg font-bold">Girwan.kumar@gmail.com</p>
+                    <a href={`mailto:${content.email}`} className="text-lg font-bold hover:underline break-all">{content.email}</a>
                   </div>
                 </div>
               </div>
@@ -276,7 +370,4 @@ export default function Contact() {
       </div>
     </section>
   );
-}
-function setError(arg0: any) {
-  throw new Error("Function not implemented.");
 }

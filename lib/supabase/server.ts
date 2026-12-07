@@ -1,10 +1,10 @@
   import { createClient as createSupabaseClient } from "@supabase/supabase-js";
   import { createServerClient } from "@supabase/ssr";
   import { cookies } from "next/headers";
+  import { getSupabasePublicEnv } from "./env";
 
   function getEnv() {
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    const { supabaseUrl, supabaseKey: supabaseAnonKey } = getSupabasePublicEnv();
     const supabaseServiceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
     if (!supabaseUrl || !supabaseAnonKey) {

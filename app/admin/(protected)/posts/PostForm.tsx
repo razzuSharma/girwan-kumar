@@ -76,7 +76,7 @@ export default function PostForm({
           id="title"
           value={title}
           onChange={(event) => setTitle(event.target.value)}
-          className="input-medical"
+          className="input-clinical"
           placeholder="Post title"
           required
         />
@@ -91,12 +91,12 @@ export default function PostForm({
           rows={8}
           value={content}
           onChange={(event) => setContent(event.target.value)}
-          className="input-medical !rounded-2xl resize-y"
+          className="input-clinical !rounded-2xl resize-y"
           placeholder="Write your post..."
         />
       </div>
 
-      {error && <p className="text-sm text-red-700">{error}</p>}
+      {error && <p className="text-sm text-red-700 dark:text-red-400">{error}</p>}
 
       <button
         type="submit"

@@ -1,13 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { useTheme } from "./ThemeProvider";
+
+const noopSubscribe = () => () => {};
 
 export default function ThemeToggle() {
   const { theme, toggleTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => setMounted(true), []);
+  // false during SSR/hydration, true on the client afterwards.
+  const mounted = useSyncExternalStore(noopSubscribe, () => true, () => false);
   if (!mounted) return null;
 
   return (
@@ -15,7 +16,7 @@ export default function ThemeToggle() {
       onClick={toggleTheme}
       className="relative inline-flex h-8 w-14 items-center rounded-full transition-colors duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       style={{
-        backgroundColor: theme === "dark" ? "hsl(var(--primary))" : "hsl(var(--border))",
+        backgroundColor: theme === "dark" ? "var(--color-primary)" : "var(--color-border)",
       }}
       aria-label={theme === "light" ? "Switch to dark mode" : "Switch to light mode"}
       aria-pressed={theme === "dark"}
@@ -67,7 +68,7 @@ export default function ThemeToggle() {
         <span className="absolute inset-0 flex items-center justify-center">
           <svg
             className="w-3 h-3"
-            style={{ color: "hsl(var(--primary))" }}
+            style={{ color: "var(--color-primary)" }}
             viewBox="0 0 24 24"
             fill="currentColor"
             aria-hidden="true"
