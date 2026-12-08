@@ -1,19 +1,21 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
+import { Stethoscope } from "lucide-react";
 import ThemeToggle from "./ThemeToggle";
 
 const navLinks = [
-  { href: "#home", label: "Home" },
-  { href: "#about", label: "About" },
-  { href: "#services", label: "Services" },
-  { href: "#qualifications", label: "Credentials" },
-  { href: "#clinic", label: "Clinic" },
-  { href: "#contact", label: "Contact" },
+  { href: "/#home", label: "Home" },
+  { href: "/#about", label: "About" },
+  { href: "/#services", label: "Services" },
+  { href: "/#qualifications", label: "Credentials" },
+  { href: "/#clinic", label: "Clinic" },
+  { href: "/#contact", label: "Contact" },
   { href: "/blog", label: "Blog" },
 ];
 
-export default function Navigation() {
+export default function Navigation({ specialty = "Internal Medicine" }: { specialty?: string }) {
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
 
@@ -39,7 +41,7 @@ export default function Navigation() {
       <nav className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8" aria-label="Main navigation">
         <div className="flex items-center justify-between h-20">
           {/* Logo */}
-          <a href="#home" className="flex items-center gap-3 group">
+          <Link href="/#home" className="flex items-center gap-3 group">
             <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-all duration-300">
               <svg
                 className="w-6 h-6"
@@ -58,36 +60,45 @@ export default function Navigation() {
                 Dr. Girwan Kumar
               </span>
               <span className="text-[10px] text-primary font-semibold uppercase tracking-widest mt-1">
-                Internal Medicine
+                {specialty}
               </span>
             </div>
-          </a>
+          </Link>
 
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center gap-8">
             <ul className="flex items-center gap-6">
               {navLinks.map((link) => (
                 <li key={link.href}>
-                  <a
+                  <Link
                     href={link.href}
                     className="text-sm font-medium text-foreground-muted hover:text-primary transition-colors relative group/link"
                     onClick={handleLinkClick}
                   >
                     {link.label}
                     <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary transition-all duration-300 group-hover/link:w-full" />
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
 
             <div className="flex items-center gap-4">
               <ThemeToggle />
-              <a
-                href="#contact"
-                className="btn-pill btn-pill-primary text-sm px-6 py-2.5"
+              <Link
+                href="/admin/login"
+                className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-border px-3 py-2 text-xs font-semibold text-foreground-muted transition-colors hover:border-primary/40 hover:text-primary"
+                title="Doctor Login"
+              >
+                <Stethoscope className="h-3.5 w-3.5" aria-hidden="true" />
+                <span className="hidden xl:inline">Doctor Login</span>
+                <span className="sr-only xl:hidden">Doctor Login</span>
+              </Link>
+              <Link
+                href="/#contact"
+                className="btn-pill btn-pill-primary text-sm px-6 py-2.5 whitespace-nowrap"
               >
                 Book Appointment
-              </a>
+              </Link>
             </div>
           </div>
 
@@ -123,23 +134,32 @@ export default function Navigation() {
             <ul className="py-4 space-y-1">
               {navLinks.map((link) => (
                 <li key={link.href}>
-                  <a
+                  <Link
                     href={link.href}
                     className="block px-6 py-4 text-sm font-medium text-foreground-muted hover:text-primary hover:bg-primary/5 transition-colors"
                     onClick={handleLinkClick}
                   >
                     {link.label}
-                  </a>
+                  </Link>
                 </li>
               ))}
+              <li>
+                <Link
+                  href="/admin/login"
+                  className="block px-6 py-4 text-sm font-medium text-foreground-muted hover:text-primary hover:bg-primary/5 transition-colors"
+                  onClick={handleLinkClick}
+                >
+                  Doctor Login
+                </Link>
+              </li>
               <li className="p-6">
-                <a
-                  href="#contact"
+                <Link
+                  href="/#contact"
                   className="btn-pill btn-pill-primary w-full py-4 text-center"
                   onClick={handleLinkClick}
                 >
                   Book Appointment
-                </a>
+                </Link>
               </li>
             </ul>
           </div>

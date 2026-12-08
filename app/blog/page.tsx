@@ -1,7 +1,22 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { SmartImage } from "./_components/SmartImage";
+
+export const metadata: Metadata = {
+  title: "Medical Articles & Health Tips",
+  description:
+    "Health articles by Dr. Girwan Kumar Budhathoki, MBBS: evidence-based guidance on common illnesses, chronic disease care, prevention and wellness for patients in Nepal.",
+  alternates: { canonical: "/blog" },
+  openGraph: {
+    type: "website",
+    url: "/blog",
+    title: "Medical Articles & Health Tips | Dr. Girwan Kumar Budhathoki",
+    description:
+      "Evidence-based health guidance, clinical updates and practical wellness tips from Dr. Girwan Kumar Budhathoki.",
+  },
+};
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -30,7 +45,7 @@ async function fetchPosts() {
     }
 
     return { posts: (data ?? []) as unknown as Post[], error: false };
-  } catch (err) {
+  } catch {
     return { posts: [], error: true };
   }
 }
@@ -97,7 +112,7 @@ async function PostsGrid() {
         return (
           <article
             key={post.id}
-            className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border/60 bg-white/70 shadow-[0_12px_40px_-30px_rgba(15,23,42,0.35)] backdrop-blur transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-[0_30px_60px_-35px_rgba(15,23,42,0.45)]"
+            className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border/60 bg-background-soft/70 shadow-[0_12px_40px_-30px_rgba(15,23,42,0.35)] backdrop-blur transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-[0_30px_60px_-35px_rgba(15,23,42,0.45)]"
           >
             {post.featured_image && (
               <div className="relative h-52 w-full overflow-hidden">
@@ -111,23 +126,26 @@ async function PostsGrid() {
               </div>
             )}
             <div className="flex h-full flex-col p-6">
-              <p className="text-xs uppercase tracking-[0.35em] text-foreground-subtle">
+              <time
+                dateTime={post.created_at}
+                className="text-xs uppercase tracking-[0.35em] text-foreground-subtle"
+              >
                 {formattedDate}
-              </p>
+              </time>
               {post.full_name ? (
                 <p className="mt-2 text-sm font-medium text-foreground">
                   By {post.full_name}
                 </p>
               ) : null}
 
-              <h3 className="mt-3 text-xl font-semibold text-foreground">
+              <h2 className="mt-3 text-xl font-semibold text-foreground">
                 <Link
                   href={`/blog/${post.slug}`}
                   className="transition-colors duration-200 hover:text-primary"
                 >
                   {post.title || "Untitled"}
                 </Link>
-              </h3>
+              </h2>
               <p className="mt-3 text-sm leading-relaxed text-foreground-muted">
                 {excerpt}
                 {excerpt.length >= 180 ? "..." : ""}
@@ -136,6 +154,7 @@ async function PostsGrid() {
                 <Link
                   href={`/blog/${post.slug}`}
                   className="btn-pill btn-pill-primary text-sm px-5 py-2.5"
+                  aria-label={`Read more: ${post.title || "article"}`}
                 >
                   Read More
                 </Link>
@@ -154,9 +173,9 @@ export default function BlogPage() {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl mb-16">
           <span className="badge-capsule mb-4">Insights</span>
-          <h2 className="text-3xl md:text-5xl font-bold text-foreground mb-4">
+          <h1 className="text-3xl md:text-5xl font-bold text-foreground mb-4">
             Latest Medical Articles
-          </h2>
+          </h1>
           <p className="text-foreground-muted text-lg font-light">
             Evidence-based insights, clinical updates, and practical wellness
             guidance.

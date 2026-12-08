@@ -2,8 +2,10 @@
 
 import { useEffect, useRef } from "react";
 import Image from "next/image";
+import type { DoctorContent } from "@/lib/doctor-content";
 
-export default function Hero() {
+export default function Hero({ content }: { content: DoctorContent }) {
+  const { hero } = content;
   const sectionRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -34,46 +36,40 @@ export default function Hero() {
         <div className="grid lg:grid-cols-2 gap-12 items-center">
           {/* Text Content */}
           <div className="relative z-10 text-center lg:text-left order-2 lg:order-1">
-            <div className="fade-up opacity-0 translate-y-4 mb-6 inline-block">
-              <span className="badge-capsule">
-                <span className="w-2 h-2 rounded-full bg-primary mr-2 animate-pulse" />
-                Accepting New Patients
-              </span>
-            </div>
+            {hero.acceptingPatients && (
+              <div className="fade-up opacity-0 translate-y-4 mb-6 inline-block">
+                <span className="badge-capsule">
+                  <span className="w-2 h-2 rounded-full bg-primary mr-2 animate-pulse" />
+                  Accepting New Patients
+                </span>
+              </div>
+            )}
 
             <h1 className="fade-up opacity-0 translate-y-4 transition-all duration-700 ease-out delay-100 text-4xl md:text-5xl lg:text-7xl font-bold tracking-tight text-foreground leading-[1.1] mb-6">
-              Compassionate Care for Your <br />
-              <span className="text-primary italic">Long-Term Health</span>
+              {hero.headline} <br />
+              <span className="text-primary italic">{hero.headlineHighlight}</span>
             </h1>
 
             <p className="fade-up opacity-0 translate-y-4 transition-all duration-700 ease-out delay-200 text-lg md:text-xl text-foreground-muted mb-10 max-w-2xl mx-auto lg:mx-0 font-light">
-              Dr. Girwan Kumar Budhathoki provides expert internal medicine services
-              with a personal touch. Dedicated to diagnosis, treatment, and
-              prevention of adult diseases.
+              {hero.intro}
             </p>
 
             <div className="fade-up opacity-0 translate-y-4 transition-all duration-700 ease-out delay-300 flex flex-col sm:flex-row items-center gap-4 justify-center lg:justify-start">
               <a href="#contact" className="btn-pill btn-pill-primary px-8 py-4 w-full sm:w-auto">
                 Schedule Appointment
               </a>
-              <a href="#about" className="btn-pill bg-white text-foreground-muted border border-border hover:border-primary/30 px-8 py-4 w-full sm:w-auto shadow-sm">
+              <a href="#about" className="btn-pill bg-background-soft text-foreground-muted border border-border hover:border-primary/30 px-8 py-4 w-full sm:w-auto shadow-sm">
                 Learn More
               </a>
             </div>
 
             <div className="fade-up opacity-0 translate-y-4 transition-all duration-700 ease-out delay-500 mt-12 grid grid-cols-3 gap-8 border-t border-border/50 pt-8 max-w-lg mx-auto lg:mx-0">
-              <div>
-                <p className="text-2xl font-bold text-primary">5+</p>
-                <p className="text-[10px] text-foreground-subtle uppercase tracking-widest font-semibold">Years Exp.</p>
-              </div>
-              <div>
-                <p className="text-2xl font-bold text-primary">MBBS</p>
-                <p className="text-[10px] text-foreground-subtle uppercase tracking-widest font-semibold">Degree</p>
-              </div>
-              <div>
-                <p className="text-2xl font-bold text-primary">100%</p>
-                <p className="text-[10px] text-foreground-subtle uppercase tracking-widest font-semibold">Care</p>
-              </div>
+              {hero.stats.map((stat, i) => (
+                <div key={i}>
+                  <p className="text-2xl font-bold text-primary">{stat.value}</p>
+                  <p className="text-[10px] text-foreground-subtle uppercase tracking-widest font-semibold">{stat.label}</p>
+                </div>
+              ))}
             </div>
           </div>
 
@@ -83,10 +79,10 @@ export default function Hero() {
               {/* Soft Background Blob */}
               <div className="absolute inset-0 bg-primary/10 blur-[80px] rounded-full -z-10 animate-pulse" />
 
-              <div className="relative aspect-4/5 rounded-[3rem] overflow-hidden shadow-2xl border-4 border-white">
+              <div className="relative aspect-4/5 rounded-[3rem] overflow-hidden shadow-2xl border-4 border-background-soft">
                 <Image
-                  src="/Girwan.png"
-                  alt="Dr. Girwan Kumar Budhathoki"
+                  src={content.photoUrl}
+                  alt={content.fullName}
                   fill
                   sizes="(min-width: 1024px) 448px, 80vw"
                   className="object-cover"
@@ -95,7 +91,7 @@ export default function Hero() {
               </div>
 
               {/* Floating Info Cards */}
-              <div className="absolute -bottom-6 -left-6 bg-white p-4 rounded-2xl shadow-xl border border-border animate-float max-w-[160px]">
+              <div className="absolute -bottom-6 -left-6 bg-background-soft p-4 rounded-2xl shadow-xl border border-border animate-float max-w-[160px]">
                 <div className="flex items-center gap-3 mb-1">
                   <div className="w-8 h-8 rounded-full bg-accent/20 flex items-center justify-center text-accent">
                     <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">

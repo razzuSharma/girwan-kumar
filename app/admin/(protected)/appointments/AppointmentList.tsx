@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { createClient } from "@/lib/supabase/client";
+import { reasonLabel } from "@/lib/types/appointments";
 
 type Appointment = {
   id: number;
@@ -65,8 +66,12 @@ export default function AppointmentList({ initialAppointments, hasError }: Props
     setErrorBanner("");
 
     try {
-      const { error } = await supabase.from("appointment_requests").delete().eq("id", id);
-      if (error) {
+      const { data, error } = await supabase
+        .from("appointment_requests")
+        .delete()
+        .eq("id", id)
+        .select("id");
+      if (error || !data || data.length === 0) {
         setErrorBanner("Unable to delete appointment. Please try again.");
         return;
       }
@@ -86,14 +91,13 @@ export default function AppointmentList({ initialAppointments, hasError }: Props
         <CardHeader>
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <div className="mb-2 flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-muted-foreground">
-                <CalendarDays className="h-3.5 w-3.5" />
-                Patient Requests
-              </div>
-              <CardTitle className="text-2xl">Appointments</CardTitle>
-              <CardDescription>Review and manage incoming appointment requests.</CardDescription>
+              <CardTitle className="flex items-center gap-2 text-lg">
+                <CalendarDays className="h-5 w-5 text-primary" />
+                All requests
+              </CardTitle>
+              <CardDescription>Newest first. Search by name, email or phone.</CardDescription>
             </div>
-            <Badge variant="secondary">{filtered.length} Active</Badge>
+            <Badge variant="secondary">{filtered.length} {filtered.length === 1 ? "Request" : "Requests"}</Badge>
           </div>
         </CardHeader>
 
@@ -110,7 +114,7 @@ export default function AppointmentList({ initialAppointments, hasError }: Props
           </div>
 
           {errorBanner && (
-            <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{errorBanner}</div>
+            <div className="rounded-lg border border-red-200 bg-red-50 dark:border-red-500/30 dark:bg-red-500/10 p-3 text-sm text-red-700 dark:text-red-300">{errorBanner}</div>
           )}
 
           {filtered.length === 0 ? (
@@ -145,7 +149,7 @@ export default function AppointmentList({ initialAppointments, hasError }: Props
                             <TableCell className="text-muted-foreground">{item.phone || "-"}</TableCell>
                             <TableCell>{formatDate(item.preferred_date)}</TableCell>
                             <TableCell>
-                              <Badge variant="outline">{item.reason || "General"}</Badge>
+                              <Badge variant="outline">{reasonLabel(item.reason)}</Badge>
                             </TableCell>
                             <TableCell className="text-right">
                               <div className="flex justify-end gap-2">
@@ -203,6 +207,7 @@ export default function AppointmentList({ initialAppointments, hasError }: Props
                           <p>{item.email || "-"}</p>
                           <p>{item.phone || "-"}</p>
                           <p>Preferred: {formatDate(item.preferred_date)}</p>
+                          <p>Reason: {reasonLabel(item.reason)}</p>
                         </div>
 
                         {expanded && (

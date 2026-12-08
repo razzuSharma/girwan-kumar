@@ -1,19 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-
-const timeline = [
-  {
-    year: "2024",
-    title: "Medical Officer",
-    description: "Currently serving as a Medical Officer at Nobel Medical College & Teaching Hospital, specializing in inpatient care and emergency medical management.",
-  },
-  {
-    year: "2024",
-    title: "MBBS Completion",
-    description: "Successfully completed Bachelor of Medicine and Bachelor of Surgery, laying the foundation for clinical excellence and patient-centered care.",
-  },
-];
+import type { DoctorContent } from "@/lib/doctor-content";
 
 const focusAreas = [
   {
@@ -33,7 +21,8 @@ const focusAreas = [
   }
 ];
 
-export default function About() {
+export default function About({ content }: { content: DoctorContent }) {
+  const { paragraphs, timeline, quote } = content.about;
   const sectionRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -72,12 +61,9 @@ export default function About() {
             </h2>
 
             <div className="fade-up opacity-0 translate-y-4 transition-all duration-700 ease-out delay-200 space-y-6 text-foreground-muted leading-relaxed">
-              <p>
-                As a Medical Officer at Nobel Medical College, my approach to medicine is rooted in the belief that every patient deserves not just clinical expertise, but genuine empathy and respect.
-              </p>
-              <p>
-                My journey in healthcare began with a deep-seated desire to serve the community in Nepal. Since completing my MBBS, I have dedicated myself to providing comprehensive care that addresses both the physical and emotional aspects of health.
-              </p>
+              {paragraphs.map((paragraph, i) => (
+                <p key={i}>{paragraph}</p>
+              ))}
             </div>
 
             <div className="fade-up opacity-0 translate-y-4 transition-all duration-700 ease-out delay-300 mt-12 grid sm:grid-cols-3 gap-6">
@@ -120,17 +106,19 @@ export default function About() {
               ))}
             </div>
 
-            <div className="fade-up opacity-0 translate-y-4 transition-all duration-700 ease-out delay-400 mt-16 p-8 rounded-[2.5rem] bg-gradient-to-br from-primary/5 to-accent/5 border border-white relative overflow-hidden">
+            {quote && (
+            <div className="fade-up opacity-0 translate-y-4 transition-all duration-700 ease-out delay-400 mt-16 p-8 rounded-[2.5rem] bg-gradient-to-br from-primary/5 to-accent/5 border border-border relative overflow-hidden">
               <div className="absolute top-0 right-0 p-4 opacity-10">
                 <svg className="w-16 h-16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1">
                   <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
                 </svg>
               </div>
               <p className="text-foreground italic font-medium relative z-10">
-                &quot;Medicine is not only a science; it is also an art. It does not consist of compounding pills and plasters; it deals with the very processes of life, which must be understood before they may be guided.&quot;
+                &ldquo;{quote}&rdquo;
               </p>
               <p className="mt-4 text-xs font-bold text-primary tracking-widest uppercase">— Clinical Philosophy</p>
             </div>
+            )}
           </div>
         </div>
       </div>

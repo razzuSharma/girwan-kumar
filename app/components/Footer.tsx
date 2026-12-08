@@ -1,6 +1,18 @@
 "use client";
 
-export default function Footer() {
+import Link from "next/link";
+
+type FooterContact = { phone: string; email: string; hospital: string; address: string };
+
+const DEFAULT_CONTACT: FooterContact = {
+  phone: "+977 9842598431",
+  email: "Girwan.kumar@gmail.com",
+  hospital: "Nobel Medical College",
+  address: "Biratnagar, Nepal",
+};
+
+export default function Footer({ contact = DEFAULT_CONTACT }: { contact?: FooterContact }) {
+  const firstAddressLine = contact.address.split("\n")[0]?.trim();
   const currentYear = new Date().getFullYear();
 
   return (
@@ -9,7 +21,7 @@ export default function Footer() {
         <div className="grid md:grid-cols-4 gap-12 mb-16">
           {/* Brand Info */}
           <div className="md:col-span-2 space-y-6">
-            <a href="#home" className="flex items-center gap-3">
+            <Link href="/#home" className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
                 <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                   <path d="M12 5v14M5 12h14" />
@@ -18,7 +30,7 @@ export default function Footer() {
               <span className="text-xl font-bold text-foreground tracking-tight">
                 Dr. Girwan Kumar
               </span>
-            </a>
+            </Link>
             <p className="text-foreground-muted text-sm leading-relaxed max-w-sm font-light">
               Providing dedicated medical services at Nobel Medical College.
               Committed to the health and well-being of the Eastern Nepal community
@@ -39,10 +51,13 @@ export default function Footer() {
           <div>
             <h4 className="font-bold text-foreground mb-6 uppercase tracking-widest text-xs">Directory</h4>
             <ul className="space-y-4 text-sm text-foreground-muted">
-              <li><a href="#home" className="hover:text-primary transition-colors">Home</a></li>
-              <li><a href="#about" className="hover:text-primary transition-colors">About Me</a></li>
-              <li><a href="#services" className="hover:text-primary transition-colors">Medical Services</a></li>
-              <li><a href="#clinic" className="hover:text-primary transition-colors">Clinic Info</a></li>
+              <li><Link href="/#home" className="hover:text-primary transition-colors">Home</Link></li>
+              <li><Link href="/#about" className="hover:text-primary transition-colors">About Me</Link></li>
+              <li><Link href="/#services" className="hover:text-primary transition-colors">Medical Services</Link></li>
+              <li><Link href="/#clinic" className="hover:text-primary transition-colors">Clinic Info</Link></li>
+              <li><Link href="/blog" className="hover:text-primary transition-colors">Health Articles</Link></li>
+              <li><Link href="/downloads" className="hover:text-primary transition-colors">Downloads</Link></li>
+              <li><Link href="/admin/login" className="hover:text-primary transition-colors">Doctor Login</Link></li>
             </ul>
           </div>
 
@@ -52,15 +67,15 @@ export default function Footer() {
             <ul className="space-y-4 text-sm text-foreground-muted font-light">
               <li className="flex items-center gap-3">
                 <svg className="w-4 h-4 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" /></svg>
-                +977 9842598431
+                <a href={`tel:${contact.phone.replace(/[^\d+]/g, "")}`} className="hover:text-primary transition-colors">{contact.phone}</a>
               </li>
               <li className="flex items-center gap-3">
                 <svg className="w-4 h-4 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" /><polyline points="22,6 12,13 2,6" /></svg>
-                Girwan.kumar@gmail.com
+                <a href={`mailto:${contact.email}`} className="hover:text-primary transition-colors break-all">{contact.email}</a>
               </li>
               <li className="flex items-start gap-3">
                 <svg className="w-4 h-4 text-primary mt-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" /><circle cx="12" cy="10" r="3" /></svg>
-                <span>Nobel Medical College,<br />Biratnagar, Nepal</span>
+                <span>{contact.hospital}{firstAddressLine ? <>,<br />{firstAddressLine}</> : null}</span>
               </li>
             </ul>
           </div>
@@ -72,13 +87,13 @@ export default function Footer() {
             © {currentYear} Dr. Girwan Kumar Budhathoki. Clinical Portfolio.
           </p>
           <div className="flex items-center gap-8 text-xs text-foreground-subtle font-medium uppercase tracking-widest">
-            <a href="#" className="hover:text-primary transition-colors">Privacy Policy</a>
-            <a href="#" className="hover:text-primary transition-colors">Terms of Service</a>
+            <Link href="/privacy" className="hover:text-primary transition-colors">Privacy Policy</Link>
+            <Link href="/terms" className="hover:text-primary transition-colors">Terms of Use</Link>
           </div>
         </div>
 
         {/* Medical Disclaimer */}
-        <p className="mt-10 text-[10px] text-foreground-subtle/50 text-center uppercase tracking-tighter leading-tight max-w-2xl mx-auto">
+        <p className="mt-10 text-[10px] text-foreground-subtle text-center uppercase tracking-tighter leading-tight max-w-2xl mx-auto">
           Medical Disclaimer: The information provided on this website is for general educational purposes only and does not constitute medical advice, diagnosis, or treatment. Always seek the advice of a physician or other qualified health provider with any questions you may have regarding a medical condition.
         </p>
       </div>

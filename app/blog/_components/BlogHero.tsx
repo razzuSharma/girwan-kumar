@@ -11,7 +11,7 @@ export function BlogHero({ title, imageUrl, category, publishedAt }: BlogHeroPro
   return (
     <div className="w-full">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="relative aspect-[16/7] overflow-hidden rounded-3xl border border-white/20 bg-white/60 shadow-[0_24px_60px_-45px_rgba(15,23,42,0.35)] backdrop-blur">
+        <div className="relative aspect-[16/7] overflow-hidden rounded-3xl border border-border bg-background-soft/60 shadow-[0_24px_60px_-45px_rgba(15,23,42,0.35)] backdrop-blur">
           <SmartImage
             src={imageUrl}
             alt={title}

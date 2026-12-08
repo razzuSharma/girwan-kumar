@@ -1,43 +1,16 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import type { DoctorContent } from "@/lib/doctor-content";
 
-const degrees = [
-  {
-    degree: "MBBS - Bachelor of Medicine and Bachelor of Surgery",
-    institution: "Medical University",
-    year: "2024",
-  },
-];
-
-const certifications = [
-  {
-    name: "Medical Registration",
-    status: "Active",
-    year: "2024",
-    icon: "shield",
-  },
-  {
-    name: "Basic Life Support (BLS)",
-    status: "Certified",
-    year: "2024",
-    icon: "heart",
-  },
-];
-
-const affiliations = [
-  "Nepal Medical Council",
-  "Society of Internal Medicine",
-];
-
-const hospitalAffiliations = [
-  {
-    name: "Nobel Medical College & Teaching Hospital",
-    role: "Medical Officer",
-  },
-];
-
-export default function Qualifications() {
+export default function Qualifications({ content }: { content: DoctorContent }) {
+  const {
+    summary,
+    education: degrees,
+    certifications,
+    memberships: affiliations,
+    hospitals: hospitalAffiliations,
+  } = content.credentials;
   const sectionRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -74,7 +47,7 @@ export default function Qualifications() {
             Qualifications & Certifications
           </h2>
           <p className="fade-up opacity-0 translate-y-4 transition-all duration-700 ease-out delay-200 text-foreground-muted">
-            Medical Officer with MBBS degree, dedicated to providing quality healthcare.
+            {summary}
           </p>
         </div>
 
@@ -106,7 +79,7 @@ export default function Qualifications() {
                         <p className="text-sm text-foreground-subtle">{item.institution}</p>
                       </div>
                     </div>
-                    <span className="text-xs font-medium text-primary bg-primary/10 px-3 py-1 rounded-full whitespace-nowrap">{item.year}</span>
+                    {item.year && <span className="text-xs font-medium text-primary bg-primary/10 px-3 py-1 rounded-full whitespace-nowrap">{item.year}</span>}
                   </div>
                 </div>
               ))}
@@ -132,19 +105,20 @@ export default function Qualifications() {
                     <div className="flex items-start gap-3">
                       <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0 group-hover:bg-primary group-hover:scale-110 transition-all">
                         <svg className="w-5 h-5 text-primary group-hover:text-white transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                          {item.icon === "shield" && <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />}
-                          {item.icon === "heart" && <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />}
+                          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
                         </svg>
                       </div>
                       <div>
                         <h4 className="font-medium text-foreground">{item.name}</h4>
-                        <span className="inline-flex items-center mt-1.5 px-2.5 py-0.5 text-xs font-medium text-green-700 bg-green-100 rounded-full">
-                          <span className="w-1.5 h-1.5 rounded-full bg-green-500 mr-1.5" />
-                          {item.status}
-                        </span>
+                        {item.status && (
+                          <span className="inline-flex items-center mt-1.5 px-2.5 py-0.5 text-xs font-medium text-green-700 bg-green-100 dark:text-green-300 dark:bg-green-500/15 rounded-full">
+                            <span className="w-1.5 h-1.5 rounded-full bg-green-500 mr-1.5" />
+                            {item.status}
+                          </span>
+                        )}
                       </div>
                     </div>
-                    <span className="text-xs font-medium text-foreground-subtle bg-background-soft px-3 py-1 rounded-full whitespace-nowrap">{item.year}</span>
+                    {item.year && <span className="text-xs font-medium text-foreground-subtle bg-background-soft px-3 py-1 rounded-full whitespace-nowrap">{item.year}</span>}
                   </div>
                 </div>
               ))}

@@ -30,14 +30,20 @@ export default function PostsList({
     const confirmed = window.confirm("Delete this post?");
     if (!confirmed) return;
 
-    const { error: deleteError } = await supabase
+    const { data, error: deleteError } = await supabase
       .from("posts")
       .delete()
       .eq("id", postId)
-      .eq("user_id", userId);
+      .eq("user_id", userId)
+      .select("id");
 
     if (deleteError) {
       setError(deleteError.message);
+      return;
+    }
+
+    if (!data || data.length === 0) {
+      setError("This post could not be deleted. You may not have permission.");
       return;
     }
 
@@ -81,7 +87,7 @@ export default function PostsList({
           </CardContent>
         </Card>
       ))}
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
     </div>
   );
 }

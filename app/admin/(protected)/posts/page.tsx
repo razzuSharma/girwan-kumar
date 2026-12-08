@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
-import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { requireUser } from "@/lib/supabase/auth";
 import PostsList from "./PostsList";
+import { PageHeader } from "../_ui";
+
+export const metadata = { title: "Health Articles" };
 
 type PostRow = {
   id: number;
@@ -23,22 +25,16 @@ export default async function AdminPostsPage() {
 
   return (
     <div className="space-y-6">
-      <Card className="border-border/70 shadow-sm">
-        <CardHeader className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <CardTitle className="text-2xl">Posts</CardTitle>
-            <CardDescription>Manage your published content and drafts.</CardDescription>
-          </div>
-
-          <Link
-            href="/admin/posts/new"
-            className={cn(buttonVariants({ variant: "default" }), "w-fit")}
-          >
+      <PageHeader
+        title="Health Articles"
+        description="Short articles for patients, shown on the Blog page of your website. They also help patients find you on Google."
+        actions={
+          <Link href="/admin/posts/new" className={cn(buttonVariants({ variant: "default" }), "w-fit")}>
             <Plus className="h-4 w-4" />
-            Create New
+            Write a new article
           </Link>
-        </CardHeader>
-      </Card>
+        }
+      />
 
       <PostsList initialPosts={(posts ?? []) as PostRow[]} userId={user.id} />
     </div>

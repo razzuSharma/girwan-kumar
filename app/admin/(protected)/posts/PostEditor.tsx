@@ -145,7 +145,7 @@ export default function PostEditor({
         setIsPublished(true);
         setErrors({});
       }
-    } catch (err) {
+    } catch {
       setErrorBanner("Unable to save article. Please try again.");
     } finally {
       setIsSaving(false);

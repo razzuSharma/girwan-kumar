@@ -1,99 +1,44 @@
-"use client";
-
-import { useEffect, useMemo, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { requireUser } from "@/lib/supabase/auth";
+import { PROFILE_COLUMNS, type ProfileRow } from "@/lib/doctor-content";
 import ProfileForm from "./ProfileForm";
+import { Notice, PageHeader } from "../_ui";
 
-type ProfileRow = {
-  id: string;
-  avatar_url: string | null;
-  full_name: string | null;
-  phone: string | null;
-  specialty: string | null;
-  clinic_name: string | null;
-  address: string | null;
-  bio: string | null;
-};
+export const metadata = { title: "My Website Details" };
 
-export default function AdminProfilePage() {
-  const supabase = useMemo(() => createClient(), []);
-  const [userEmail, setUserEmail] = useState<string>("");
-  const [profile, setProfile] = useState<ProfileRow | null>(null);
-  const [error, setError] = useState("");
+const TABS = ["basics", "banner", "about", "credentials", "clinic"] as const;
 
-  useEffect(() => {
-    const init = async () => {
-      const { data, error: userError } = await supabase.auth.getUser();
-      if (userError || !data.user) {
-        setError("You must be logged in to update your profile.");
-        return;
-      }
+export default async function AdminProfilePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ tab?: string }>;
+}) {
+  const { supabase, user } = await requireUser();
+  const { tab } = await searchParams;
+  const initialTab = (TABS as readonly string[]).includes(tab ?? "") ? (tab as (typeof TABS)[number]) : "basics";
 
-      setUserEmail(data.user.email ?? "");
+  let { data: profile, error } = await supabase.from("profile").select(PROFILE_COLUMNS).eq("id", user.id).maybeSingle();
 
-      const { data: profileRow, error: profileError } = await supabase
-        .from("profile")
-        .select("id, avatar_url, full_name, phone, specialty, clinic_name, address, bio")
-        .eq("id", data.user.id)
-        .maybeSingle();
-
-      if (profileError) {
-        setError(profileError.message);
-        return;
-      }
-
-      if (!profileRow) {
-        const { error: insertError } = await supabase
-          .from("profile")
-          .insert({ id: data.user.id, avatar_url: null });
-
-        if (insertError) {
-          setError(insertError.message);
-          return;
-        }
-
-        const { data: createdProfile, error: createdError } = await supabase
-          .from("profile")
-          .select("id, avatar_url, full_name, phone, specialty, clinic_name, address, bio")
-          .eq("id", data.user.id)
-          .maybeSingle();
-
-        if (createdError) {
-          setError(createdError.message);
-          return;
-        }
-
-        setProfile((createdProfile as ProfileRow | null) ?? null);
-        return;
-      }
-
-      setProfile((profileRow as ProfileRow | null) ?? null);
-    };
-
-    void init();
-  }, [supabase]);
+  // First visit: create an empty profile row for this doctor.
+  if (!error && !profile) {
+    const created = await supabase.from("profile").insert({ id: user.id }).select(PROFILE_COLUMNS).maybeSingle();
+    profile = created.data;
+    error = created.error;
+  }
 
   return (
     <div className="space-y-6">
-      <div className="space-y-2">
-        <p className="text-sm uppercase tracking-wide text-(--admin-muted)">Profile</p>
-        <h1 className="text-2xl font-semibold text-(--admin-text)">Doctor Profile</h1>
-        <p className="text-sm text-(--admin-muted)">Manage your public profile information.</p>
-        {userEmail ? (
-          <p className="text-sm text-(--admin-muted)">Signed in as: {userEmail}</p>
-        ) : null}
-      </div>
+      <PageHeader
+        title="My Website Details"
+        description="Everything patients see about you on the website. Change anything below, then press Save. Your website updates straight away."
+      />
 
-      {error ? (
-        <div className="rounded-2xl border border-(--admin-border) bg-[var(--admin-card)] p-6 shadow-sm">
-          <p className="text-sm text-red-600">{error}</p>
-        </div>
-      ) : profile ? (
-        <ProfileForm initialProfile={profile} />
+      {error || !profile ? (
+        <Notice tone="error">
+          Your details couldn&apos;t be loaded{error ? `: ${error.message}` : ""}. If this is a new setup, run{" "}
+          <code>supabase/schema.sql</code> in Supabase first.
+        </Notice>
       ) : (
-        <div className="rounded-2xl border border-(--admin-border) bg-[var(--admin-card)] p-6 shadow-sm">
-          <p className="text-sm text-(--admin-muted)">Loading profile details...</p>
-        </div>
+        <ProfileForm profile={profile as ProfileRow} accountEmail={user.email ?? ""} initialTab={initialTab} />
       )}
     </div>
   );
